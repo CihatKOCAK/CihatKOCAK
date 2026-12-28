@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="517" data-template="dashboard" viewBox="0 0 880 517" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="370" data-template="dashboard" viewBox="0 0 880 370" role="img">
   <title>Code statistics</title>
-  <desc>34,224 lines of source code, 50 repositories analyzed, 701 source files, 15 languages, JavaScript 27.0%, CSS 16.6%, TypeScript 16.2%, Sass 13.5%, JSX 12.9%, Other 13.9%, Weekly change unavailable. Monthly change unavailable.</desc>
-  <rect x=".5" y=".5" width="879" height="516" rx="16" fill="#071e2c" stroke="#294656"/>
+  <desc>1,049,458 lines of source code, 71 repositories analyzed, 11,616 source files, 19 languages, TypeScript 42.9%, JSX 36.7%, JavaScript 16.1%, CSS 2.0%, Sass 0.7%, Other 1.6%</desc>
+  <rect x=".5" y=".5" width="879" height="369" rx="16" fill="#071e2c" stroke="#294656"/>
   <g transform="translate(24 24)" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" fill="#edfaff">
   <rect width="32" height="32" rx="9" fill="#5de5dd" fill-opacity=".13"/>
   <path d="M9 22v-7m7 7V9m7 13V12" fill="none" stroke="#5de5dd" stroke-width="3" stroke-linecap="round"/>
@@ -9,96 +9,84 @@
   <g transform="translate(0 54)">
     <g transform="translate(90 90)" text-anchor="middle">
       <g transform="rotate(-90)" stroke-width="18" fill="none">
-        <circle r="81" stroke="#5de5dd" stroke-dasharray="137.66 508.94" stroke-dashoffset="0"/>
-        <circle r="81" stroke="#699aff" stroke-dasharray="84.29 508.94" stroke-dashoffset="-137.66"/>
-        <circle r="81" stroke="#ffbd75" stroke-dasharray="82.28 508.94" stroke-dashoffset="-221.95"/>
-        <circle r="81" stroke="#c59bff" stroke-dasharray="68.48 508.94" stroke-dashoffset="-304.23"/>
-        <circle r="81" stroke="#fa829f" stroke-dasharray="65.46 508.94" stroke-dashoffset="-372.71"/>
-        <circle r="81" stroke="#63879d" stroke-dasharray="70.77 508.94" stroke-dashoffset="-438.17"/>
+        <circle r="81" stroke="#5de5dd" stroke-dasharray="218.58 508.94" stroke-dashoffset="0"/>
+        <circle r="81" stroke="#699aff" stroke-dasharray="186.87 508.94" stroke-dashoffset="-218.58"/>
+        <circle r="81" stroke="#ffbd75" stroke-dasharray="81.86 508.94" stroke-dashoffset="-405.45"/>
+        <circle r="81" stroke="#c59bff" stroke-dasharray="10.1 508.94" stroke-dashoffset="-487.31"/>
+        <circle r="81" stroke="#fa829f" stroke-dasharray="3.48 508.94" stroke-dashoffset="-497.41"/>
+        <circle r="81" stroke="#63879d" stroke-dasharray="8.05 508.94" stroke-dashoffset="-500.89"/>
         <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(0)"/>
-        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(97.37)"/>
-        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(157)"/>
-        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(215.2)"/>
-        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(263.64)"/>
-        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(309.94)"/>
+        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(154.61)"/>
+        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(286.8)"/>
+        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(344.7)"/>
+        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(351.85)"/>
+        <path d="M72 0h18" stroke="#071e2c" stroke-width="2" transform="rotate(354.31)"/>
       </g>
-      <text y="3" font-weight="700" font-size="30.09">34,224</text>
+      <text y="3" font-weight="700" font-size="20.06">1,049,458</text>
       <text y="24" font-size="13" fill="#9fbdcd">Lines of code</text>
     </g>
     <g transform="translate(238 15)">
       <circle r="4.5" cx="5" fill="#5de5dd"/>
-      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">JavaScript</text></svg></g>
+      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">TypeScript</text></svg></g>
       <rect x="142" y="-3" width="300" height="6" rx="3" fill="#294656"/>
-      <rect x="142" y="-3" width="81.14" height="6" rx="3" fill="#5de5dd"/>
-      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">9,257</text>
-      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">27.0%</text>
+      <rect x="142" y="-3" width="128.84" height="6" rx="3" fill="#5de5dd"/>
+      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">450,721</text>
+      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">42.9%</text>
     </g>
     <g transform="translate(238 45)">
       <circle r="4.5" cx="5" fill="#699aff"/>
-      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">CSS</text></svg></g>
+      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">JSX</text></svg></g>
       <rect x="142" y="-3" width="300" height="6" rx="3" fill="#294656"/>
-      <rect x="142" y="-3" width="49.68" height="6" rx="3" fill="#699aff"/>
-      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">5,668</text>
-      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">16.6%</text>
+      <rect x="142" y="-3" width="110.15" height="6" rx="3" fill="#699aff"/>
+      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">385,343</text>
+      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">36.7%</text>
     </g>
     <g transform="translate(238 75)">
       <circle r="4.5" cx="5" fill="#ffbd75"/>
-      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">TypeScript</text></svg></g>
+      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">JavaScript</text></svg></g>
       <rect x="142" y="-3" width="300" height="6" rx="3" fill="#294656"/>
-      <rect x="142" y="-3" width="48.5" height="6" rx="3" fill="#ffbd75"/>
-      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">5,533</text>
-      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">16.2%</text>
+      <rect x="142" y="-3" width="48.25" height="6" rx="3" fill="#ffbd75"/>
+      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">168,797</text>
+      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">16.1%</text>
     </g>
     <g transform="translate(238 105)">
       <circle r="4.5" cx="5" fill="#c59bff"/>
-      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">Sass</text></svg></g>
+      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">CSS</text></svg></g>
       <rect x="142" y="-3" width="300" height="6" rx="3" fill="#294656"/>
-      <rect x="142" y="-3" width="40.37" height="6" rx="3" fill="#c59bff"/>
-      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">4,605</text>
-      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">13.5%</text>
+      <rect x="142" y="-3" width="5.96" height="6" rx="3" fill="#c59bff"/>
+      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">20,835</text>
+      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">2.0%</text>
     </g>
     <g transform="translate(238 135)">
       <circle r="4.5" cx="5" fill="#fa829f"/>
-      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">JSX</text></svg></g>
+      <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">Sass</text></svg></g>
       <rect x="142" y="-3" width="300" height="6" rx="3" fill="#294656"/>
-      <rect x="142" y="-3" width="38.59" height="6" rx="3" fill="#fa829f"/>
-      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">4,402</text>
-      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">12.9%</text>
+      <rect x="142" y="-3" width="2.05" height="6" rx="3" fill="#fa829f"/>
+      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">7,170</text>
+      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">0.7%</text>
     </g>
     <g transform="translate(238 165)">
       <circle r="4.5" cx="5" fill="#63879d"/>
       <g transform="translate(18 -8)"><svg width="112" height="21" overflow="hidden"><text y="13" font-size="13" font-weight="400">Other</text></svg></g>
       <rect x="142" y="-3" width="300" height="6" rx="3" fill="#294656"/>
-      <rect x="142" y="-3" width="41.72" height="6" rx="3" fill="#63879d"/>
-      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">4,759</text>
-      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">13.9%</text>
+      <rect x="142" y="-3" width="4.74" height="6" rx="3" fill="#63879d"/>
+      <text x="526" y="5" font-size="13" fill="#9fbdcd" text-anchor="end">16,592</text>
+      <text x="594" y="5" font-size="13" font-weight="600" text-anchor="end">1.6%</text>
     </g>
   </g>
   <g transform="translate(0 256)">
     <g transform="translate(0 0)" text-anchor="middle"><rect width="270" height="68" rx="10" fill="#5de5dd" fill-opacity=".075"/>
-      <text x="135" y="32" font-size="24" font-weight="700" fill="#edfaff">50</text>
+      <text x="135" y="32" font-size="24" font-weight="700" fill="#edfaff">71</text>
       <text x="135" y="53" font-size="12" fill="#9fbdcd">Repositories</text>
     </g>
     <g transform="translate(280 0)" text-anchor="middle"><rect width="270" height="68" rx="10" fill="#5de5dd" fill-opacity=".075"/>
-      <text x="135" y="32" font-size="24" font-weight="700" fill="#edfaff">701</text>
+      <text x="135" y="32" font-size="24" font-weight="700" fill="#edfaff">11,616</text>
       <text x="135" y="53" font-size="12" fill="#9fbdcd">Source files</text>
     </g>
     <g transform="translate(560 0)" text-anchor="middle"><rect width="270" height="68" rx="10" fill="#5de5dd" fill-opacity=".075"/>
-      <text x="135" y="32" font-size="24" font-weight="700" fill="#edfaff">15</text>
+      <text x="135" y="32" font-size="24" font-weight="700" fill="#edfaff">19</text>
       <text x="135" y="53" font-size="12" fill="#9fbdcd">Languages</text>
     </g>
-  </g>
-  <g transform="translate(0 346)">
-    <path stroke="#294656" d="M0 0H832"/>
-    <text y="29" font-size="15" font-weight="600">Code growth</text>
-    <text x="832" y="29" font-size="12" fill="#9fbdcd" text-anchor="end">Dec 28, 2026</text>
-    <circle cx="5" cy="55" r="4" fill="#5de5dd"/>
-    <text x="17" y="59" font-size="12" fill="#9fbdcd">First snapshot · 34,224 lines</text>
-    <path d="M416 81v44" stroke="#294656"/>
-    <text x="0" y="92" font-size="12" fill="#9fbdcd">Weekly</text>
-    <text x="0" y="119" fill="#9fbdcd" font-size="14" font-weight="600">No baseline<tspan dx="6" font-size="11.2"></tspan></text>
-    <text x="436" y="92" font-size="12" fill="#9fbdcd">Monthly</text>
-    <text x="436" y="119" fill="#9fbdcd" font-size="14" font-weight="600">No baseline<tspan dx="6" font-size="11.2"></tspan></text>
   </g>
   </g>
 </svg>
