@@ -23,77 +23,110 @@ jobs:
     timeout-minutes: 30
     outputs:
       changed: ${{ steps.statistics.outputs.changed }}
-      include_private: ${{ steps.scope.outputs.include_private }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      # Both secrets select aggregate statistics. Without either, keep public history.
-      - name: Select the counting scope
-        id: scope
+      - name: Check private scan settings
         shell: bash
         env:
           HAS_TOKEN: ${{ secrets.CSA_PRIVATE_TOKEN != '' }}
-          HAS_SELECTION: ${{ secrets.CSA_PRIVATE_REPOSITORIES != '' }}
         run: |
           set -euo pipefail
-          if [[ "$HAS_TOKEN" != "$HAS_SELECTION" ]]; then
-            echo "::error::Incomplete private settings. Keeping the existing card."
+          if [[ "$HAS_TOKEN" != true || "${RUNNER_DEBUG:-0}" == 1 ]]; then
+            echo "::error::Set CSA_PRIVATE_TOKEN and disable debug logging. Keeping the last card."
             exit 1
           fi
-          metrics=code,repositories,files,languages,distribution
-          if [[ "$HAS_TOKEN" == true ]]; then
-            if [[ "${RUNNER_DEBUG:-0}" == 1 ]]; then
-              echo "::error::Disable debug logging before scanning private repositories."
-              exit 1
-            fi
-          else
-            metrics+=,growth
-            echo 'history=profile/code-history.json' >> "$GITHUB_OUTPUT"
-          fi
-          echo "include_private=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
-          echo "metrics=$metrics" >> "$GITHUB_OUTPUT"
-      - name: Measure ${{ steps.scope.outputs.include_private == 'true' && 'combined' || 'public' }} statistics
-        uses: CihatKOCAK/Code-Statistics-Analyzer@df87ca7ab2e4c6096cd6418fc8d253a01f40d0db
-        id: statistics
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          username: ${{ github.repository_owner }}
-          token: ${{ github.token }}
-          include-forks: false
-          include-private: ${{ steps.scope.outputs.include_private }}
-          allow-private-stats: ${{ steps.scope.outputs.include_private }}
-          private-token: ${{ secrets.CSA_PRIVATE_TOKEN }}
-          private-repositories: ${{ secrets.CSA_PRIVATE_REPOSITORIES }}
-          format: svg
-          theme: ocean
-          template: dashboard
-          width: 880
-          title: "Code statistics"
-          metrics: ${{ steps.scope.outputs.metrics }}
-          output: profile/code-stats.svg
-          # The existing README points at this SVG. Only public runs write history.
-          history: ${{ steps.scope.outputs.history }}
-      - name: Stage only approved statistics
-        if: steps.statistics.outputs.changed == 'true'
+          repository: CihatKOCAK/Code-Statistics-Analyzer
+          ref: df87ca7ab2e4c6096cd6418fc8d253a01f40d0db
+          path: .profile-analyzer
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Measure public and active personal private repositories
+        id: statistics
         shell: bash
         env:
-          INCLUDE_PRIVATE: ${{ steps.scope.outputs.include_private }}
+          PUBLIC_TOKEN: ${{ github.token }}
+          CSA_PRIVATE_TOKEN: ${{ secrets.CSA_PRIVATE_TOKEN }}
         run: |
-          set -euo pipefail
-          dest="$RUNNER_TEMP/statistics-export"
-          mkdir "$dest"
-          [[ ! -L profile && ! -L profile/code-stats.svg ]]
-          install -m 0644 profile/code-stats.svg "$dest/"
-          if [[ "$INCLUDE_PRIVATE" == false ]]; then
-            [[ ! -L profile/code-history.json ]]
-            install -m 0644 profile/code-history.json "$dest/"
-          fi
+          node --input-type=module <<'NODE'
+          import { appendFile } from 'node:fs/promises';
+          import { checkPrivateToken } from './.profile-analyzer/dist/credentials.js';
+          import { scanGitHub } from './.profile-analyzer/dist/scan.js';
+          import { emitReport, profileOptions } from './.profile-analyzer/dist/profile.js';
+
+          const { GITHUB_REPOSITORY_OWNER: owner, PUBLIC_TOKEN, CSA_PRIVATE_TOKEN } = process.env;
+          let failure = 'Check the fine-grained, read-only token.';
+          try {
+            checkPrivateToken(CSA_PRIVATE_TOKEN);
+            if (CSA_PRIVATE_TOKEN === PUBLIC_TOKEN) throw new Error();
+
+            // Never print private names or store the list in workflow outputs.
+            const names = new Set();
+            failure = 'Could not list owned private repositories. Check token access.';
+            for (let page = 1; ; page++) {
+              if (page > 5) throw new Error();
+              const url = new URL('https://api.github.com/user/repos');
+              url.search = new URLSearchParams({
+                affiliation: 'owner', visibility: 'private', sort: 'full_name',
+                direction: 'asc', per_page: '100', page: String(page)
+              });
+              const response = await fetch(url, {
+                headers: {
+                  Authorization: 'Bearer ' + CSA_PRIVATE_TOKEN,
+                  Accept: 'application/vnd.github+json',
+                  'X-GitHub-Api-Version': '2026-03-10'
+                },
+                redirect: 'error', signal: AbortSignal.timeout(15000)
+              });
+              if (!response.ok) throw new Error();
+              const rows = await response.json();
+              if (!Array.isArray(rows) || rows.length > 100 || (page > 1 && !rows.length)) throw new Error();
+              for (const repo of rows) {
+                if (repo.owner.type !== 'User' || repo.owner.login.toLowerCase() !== owner.toLowerCase() ||
+                    repo.private !== true || repo.visibility !== 'private' ||
+                    repo.fork !== false || repo.archived !== false || repo.disabled !== false) continue;
+                const key = repo.name.toLowerCase();
+                if (names.has(key)) throw new Error();
+                names.add(key);
+              }
+              if (!/rel="next"/i.test(response.headers.get('link') || '')) break;
+            }
+            failure = 'No eligible private repositories. Check token access and ownership.';
+            if (!names.size) throw new Error();
+            failure = 'The analyzer supports up to 50 private repositories. No partial result published.';
+            if (names.size > 50) throw new Error();
+
+            failure = 'Combined scan incomplete. Check read access, size limits and service status.';
+            const report = await scanGitHub(owner, {
+              token: PUBLIC_TOKEN, privateAccess: { names: [...names], token: CSA_PRIVATE_TOKEN },
+              includeForks: false, includeArchived: false
+            });
+            if (!report.complete || !report.includesPrivate) throw new Error();
+            failure = 'Could not render the combined card.';
+            const { changed } = await emitReport(process.env.GITHUB_WORKSPACE, report, profileOptions({
+              output: 'profile/code-stats.svg', format: 'svg', allowPrivateStats: true,
+              title: 'Code statistics', template: 'dashboard', theme: 'ocean', width: 880,
+              metrics: 'code,repositories,files,languages,distribution'
+            }));
+            await appendFile(process.env.GITHUB_OUTPUT, 'changed=' + changed + '\n');
+          } catch {
+            // An upstream error may contain a private path. Emit only a fixed diagnostic.
+            console.error('::error::' + failure);
+            process.exitCode = 1;
+          }
+          NODE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.statistics.outputs.changed == 'true'
         with:
           name: code-statistics
-          path: ${{ runner.temp }}/statistics-export
+          path: profile/code-stats.svg
           if-no-files-found: error
           retention-days: 1
           overwrite: true
@@ -116,30 +149,21 @@ jobs:
           name: code-statistics
           path: ${{ runner.temp }}/code-statistics
           digest-mismatch: error
-      - name: Commit only changed profile files
+      - name: Commit only the combined statistics card
         shell: bash
-        env:
-          INCLUDE_PRIVATE: ${{ needs.scan.outputs.include_private }}
         run: |
           set -euo pipefail
           source_dir="$RUNNER_TEMP/code-statistics"
-          [[ ! -L "$source_dir" && ! -L profile ]]
-          files=(profile/code-stats.svg)
-          case "$INCLUDE_PRIVATE" in
-            true)  [[ ! -e "$source_dir/code-history.json" ]] ;;
-            false) files+=(profile/code-history.json) ;;
-            *) exit 1 ;;
-          esac
-          for file in "${files[@]}"; do
-            source_file="$source_dir/${file##*/}"
-            [[ -f "$source_file" && ! -L "$source_file" && ! -L "$file" ]]
-            install -D -T -m 0644 -- "$source_file" "$file"
-          done
-          git add -- "${files[@]}"
-          if git diff --cached --quiet -- "${files[@]}"; then
+          source_file="$source_dir/code-stats.svg"
+          file=profile/code-stats.svg
+          [[ ! -L "$source_dir" && ! -L profile && ! -L "$file" ]]
+          [[ -f "$source_file" && ! -L "$source_file" ]]
+          install -D -T -m 0644 -- "$source_file" "$file"
+          git add -- "$file"
+          if git diff --cached --quiet -- "$file"; then
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update code statistics' -- "${files[@]}"
+          git commit -m 'Update code statistics' -- "$file"
           git push origin "HEAD:$GITHUB_REF"
