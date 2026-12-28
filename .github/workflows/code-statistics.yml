@@ -28,100 +28,27 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Check private scan settings
-        shell: bash
-        env:
-          HAS_TOKEN: ${{ secrets.CSA_PRIVATE_TOKEN != '' }}
-        run: |
-          set -euo pipefail
-          if [[ "$HAS_TOKEN" != true || "${RUNNER_DEBUG:-0}" == 1 ]]; then
-            echo "::error::Set CSA_PRIVATE_TOKEN and disable debug logging. Keeping the last card."
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: CihatKOCAK/Code-Statistics-Analyzer
-          ref: df87ca7ab2e4c6096cd6418fc8d253a01f40d0db
-          path: .profile-analyzer
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Measure public and active personal private repositories
+      # Approve publication of aggregate counts and language shares only.
+      # Without CSA_PRIVATE_TOKEN the same card counts public projects only.
+      - name: Count public and optional private repositories
+        uses: CihatKOCAK/Code-Statistics-Analyzer@d867b52f3dfeebef17c29dd29b0f15d69ecc848d
         id: statistics
-        shell: bash
-        env:
-          PUBLIC_TOKEN: ${{ github.token }}
-          CSA_PRIVATE_TOKEN: ${{ secrets.CSA_PRIVATE_TOKEN }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { appendFile } from 'node:fs/promises';
-          import { checkPrivateToken } from './.profile-analyzer/dist/credentials.js';
-          import { scanGitHub } from './.profile-analyzer/dist/scan.js';
-          import { emitReport, profileOptions } from './.profile-analyzer/dist/profile.js';
-
-          const { GITHUB_REPOSITORY_OWNER: owner, PUBLIC_TOKEN, CSA_PRIVATE_TOKEN } = process.env;
-          let failure = 'Check the fine-grained, read-only token.';
-          try {
-            checkPrivateToken(CSA_PRIVATE_TOKEN);
-            if (CSA_PRIVATE_TOKEN === PUBLIC_TOKEN) throw new Error();
-
-            // Never print private names or store the list in workflow outputs.
-            const names = new Set();
-            failure = 'Could not list owned private repositories. Check token access.';
-            for (let page = 1; ; page++) {
-              if (page > 5) throw new Error();
-              const url = new URL('https://api.github.com/user/repos');
-              url.search = new URLSearchParams({
-                affiliation: 'owner', visibility: 'private', sort: 'full_name',
-                direction: 'asc', per_page: '100', page: String(page)
-              });
-              const response = await fetch(url, {
-                headers: {
-                  Authorization: 'Bearer ' + CSA_PRIVATE_TOKEN,
-                  Accept: 'application/vnd.github+json',
-                  'X-GitHub-Api-Version': '2026-03-10'
-                },
-                redirect: 'error', signal: AbortSignal.timeout(15000)
-              });
-              if (!response.ok) throw new Error();
-              const rows = await response.json();
-              if (!Array.isArray(rows) || rows.length > 100 || (page > 1 && !rows.length)) throw new Error();
-              for (const repo of rows) {
-                if (repo.owner.type !== 'User' || repo.owner.login.toLowerCase() !== owner.toLowerCase() ||
-                    repo.private !== true || repo.visibility !== 'private' ||
-                    repo.fork !== false || repo.archived !== false || repo.disabled !== false) continue;
-                const key = repo.name.toLowerCase();
-                if (names.has(key)) throw new Error();
-                names.add(key);
-              }
-              if (!/rel="next"/i.test(response.headers.get('link') || '')) break;
-            }
-            failure = 'No eligible private repositories. Check token access and ownership.';
-            if (!names.size) throw new Error();
-            failure = 'The analyzer supports up to 50 private repositories. No partial result published.';
-            if (names.size > 50) throw new Error();
-
-            failure = 'Combined scan incomplete. Check read access, size limits and service status.';
-            const report = await scanGitHub(owner, {
-              token: PUBLIC_TOKEN, privateAccess: { names: [...names], token: CSA_PRIVATE_TOKEN },
-              includeForks: false, includeArchived: false
-            });
-            if (!report.complete || !report.includesPrivate) throw new Error();
-            failure = 'Could not render the combined card.';
-            const { changed } = await emitReport(process.env.GITHUB_WORKSPACE, report, profileOptions({
-              output: 'profile/code-stats.svg', format: 'svg', allowPrivateStats: true,
-              title: 'Code statistics', template: 'dashboard', theme: 'ocean', width: 880,
-              metrics: 'code,repositories,files,languages,distribution'
-            }));
-            await appendFile(process.env.GITHUB_OUTPUT, 'changed=' + changed + '\n');
-          } catch {
-            // An upstream error may contain a private path. Emit only a fixed diagnostic.
-            console.error('::error::' + failure);
-            process.exitCode = 1;
-          }
-          NODE
+        with:
+          username: ${{ github.repository_owner }}
+          token: ${{ github.token }}
+          include-forks: false
+          include-archived: false
+          include-private: true
+          private-scope: accessible
+          private-token: ${{ secrets.CSA_PRIVATE_TOKEN }}
+          allow-private-stats: true
+          output: profile/code-stats.svg
+          format: svg
+          theme: ocean
+          template: dashboard
+          width: 880
+          title: "Code statistics"
+          metrics: code,repositories,files,languages,distribution
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.statistics.outputs.changed == 'true'
         with:
@@ -149,7 +76,7 @@ jobs:
           name: code-statistics
           path: ${{ runner.temp }}/code-statistics
           digest-mismatch: error
-      - name: Commit only the combined statistics card
+      - name: Commit only the statistics card
         shell: bash
         run: |
           set -euo pipefail
