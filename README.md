@@ -68,10 +68,14 @@ const cihatKocak = {
 
 <!--![Screen Shot](imgs/SpaceMan.png) -->
 
-<div align="center"> 
- <a href="https://github.com/CihatKOCAK/github-readme-stats"><img align="center" src="https://github-readme-stats.vercel.app/api?username=CihatKOCAK&show_icons=true&include_all_commits=true&theme=synthwave&hide_border=true" alt="Cihat's github stats" /></a>  <a href="https://github.com/CihatKOCAK/github-readme-stats"><img align="center" src="https://github-readme-stats.vercel.app/api/top-langs/?username=CihatKOCAK&langs_count=10&show_icons=true&&layout=compact&theme=synthwave&hide_border=true" /></a> 
+<div align="center">
 
- </div>
+<!-- CODE-STATS:START -->
+![Code Statistics](./profile/code-stats.svg)
+<!-- CODE-STATS:END -->
+
+</div>
+
 <div align="center">
   
   <br />
@@ -87,7 +91,6 @@ const cihatKocak = {
 ![](https://komarev.com/ghpvc/?username=cihatKOCAK&&color=blueviolet&label=PROFILE+VIEWS) 
 
   </div> 
-<div align="center" id="update_code_counter">This profile contains a total of 893.733 lines of code across all projects. We're growing steadily.</div> 
 
 <img height="120" alt="Thanks for visiting me" width="100%" src="/bb.svg" />
 <br />
