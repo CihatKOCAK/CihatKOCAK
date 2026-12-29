@@ -71,8 +71,10 @@ const cihatKocak = {
 <div align="center">
 
 <!-- CODE-STATS:START -->
-![Code Statistics](./profile/code-stats.svg)
+[![Code Statistics](./profile/code-stats.svg)](https://github.com/CihatKOCAK/Code-Statistics-Analyzer)
 <!-- CODE-STATS:END -->
+
+[Create your own stats card](https://cihatkocak.github.io/Code-Statistics-Analyzer/)
 
 </div>
 
